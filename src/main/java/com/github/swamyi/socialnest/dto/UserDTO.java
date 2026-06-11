@@ -8,6 +8,7 @@ public record UserDTO(
     String email,
     String firstName,
     String lastName,
+    String imageUrl,
     LocalDateTime createdAt,
     LocalDateTime updatedAt
 ) {}

@@ -15,6 +15,7 @@ public class ModelMapper {
             user.getEmail(),
             user.getFirstName(),
             user.getLastName(),
+            user.getImage_url(),
             user.getCreatedAt(),
             user.getUpdatedAt()
         );
