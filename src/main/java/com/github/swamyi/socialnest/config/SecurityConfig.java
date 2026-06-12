@@ -1,6 +1,7 @@
 package com.github.swamyi.socialnest.config;
 
 import com.github.swamyi.socialnest.security.CustomOAuth2UserService;
+import com.github.swamyi.socialnest.security.CustomOidcUserService;
 import com.github.swamyi.socialnest.security.JwtAuthenticationFilter;
 import com.github.swamyi.socialnest.security.OAuth2AuthenticationSuccessHandler;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ import java.util.List;
 public class SecurityConfig {
 
     private final CustomOAuth2UserService customOAuth2UserService;
+    private final CustomOidcUserService customOidcUserService;
     private final OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
@@ -39,7 +41,10 @@ public class SecurityConfig {
             )
             .headers(headers -> headers.frameOptions(frame -> frame.disable())) // Required for H2 Console
             .oauth2Login(oauth2 -> oauth2
-                .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
+                .userInfoEndpoint(userInfo -> userInfo
+                    .userService(customOAuth2UserService)
+                    .oidcUserService(customOidcUserService)
+                )
                 .successHandler(oAuth2AuthenticationSuccessHandler)
             );
 
