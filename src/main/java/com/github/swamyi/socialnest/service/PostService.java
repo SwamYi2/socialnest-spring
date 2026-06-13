@@ -9,6 +9,7 @@ import com.github.swamyi.socialnest.model.User;
 import com.github.swamyi.socialnest.repository.PostRepository;
 import com.github.swamyi.socialnest.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,8 +26,9 @@ public class PostService {
 
     @Transactional
     public PostDTO createPost(PostRequest request) {
-        User user = userRepository.findById(request.userId())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + request.userId()));
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + email));
         
         Post post = new Post();
         post.setContent(request.content());
