@@ -20,15 +20,14 @@ import java.util.Optional;
 public class ReactionService {
 
     private final ReactionRepository reactionRepository;
-    private final UserRepository userRepository;
     private final PostRepository postRepository;
     private final CommentRepository commentRepository;
     private final ModelMapper modelMapper;
+    private final com.github.swamyi.socialnest.security.UserContext userContext;
 
     @Transactional
     public ReactionDTO react(ReactionRequest request) {
-        User user = userRepository.findById(request.userId())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + request.userId()));
+        User user = userContext.getCurrentUser();
 
         if (request.postId() != null) {
             Post post = postRepository.findById(request.postId())
@@ -45,6 +44,10 @@ public class ReactionService {
 
     private ReactionDTO handlePostReaction(User user, Post post, Reaction.ReactionType type) {
         Optional<Reaction> existing = reactionRepository.findByUserAndPost(user, post);
+        if (type == Reaction.ReactionType.EMPTY) {
+            existing.ifPresent(reactionRepository::delete);
+            return null;
+        }
         if (existing.isPresent()) {
             Reaction reaction = existing.get();
             if (reaction.getType() == type) {
@@ -65,6 +68,10 @@ public class ReactionService {
 
     private ReactionDTO handleCommentReaction(User user, Comment comment, Reaction.ReactionType type) {
         Optional<Reaction> existing = reactionRepository.findByUserAndComment(user, comment);
+        if (type == Reaction.ReactionType.EMPTY) {
+            existing.ifPresent(reactionRepository::delete);
+            return null;
+        }
         if (existing.isPresent()) {
             Reaction reaction = existing.get();
             if (reaction.getType() == type) {

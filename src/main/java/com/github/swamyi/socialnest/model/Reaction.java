@@ -29,6 +29,6 @@ public class Reaction extends BaseEntity {
     private Comment comment;
 
     public enum ReactionType {
-        LIKE, DISLIKE
+        LIKE, DISLIKE, EMPTY
     }
 }

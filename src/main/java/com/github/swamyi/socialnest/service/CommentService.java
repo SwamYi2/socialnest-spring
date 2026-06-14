@@ -23,13 +23,12 @@ public class CommentService {
 
     private final CommentRepository commentRepository;
     private final PostRepository postRepository;
-    private final UserRepository userRepository;
     private final ModelMapper modelMapper;
+    private final com.github.swamyi.socialnest.security.UserContext userContext;
 
     @Transactional
     public CommentDTO createComment(CommentRequest request) {
-        User user = userRepository.findById(request.userId())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + request.userId()));
+        User user = userContext.getCurrentUser();
         Post post = postRepository.findById(request.postId())
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + request.postId()));
         

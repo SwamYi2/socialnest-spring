@@ -21,14 +21,12 @@ import java.util.stream.Collectors;
 public class PostService {
 
     private final PostRepository postRepository;
-    private final UserRepository userRepository;
     private final ModelMapper modelMapper;
+    private final com.github.swamyi.socialnest.security.UserContext userContext;
 
     @Transactional
     public PostDTO createPost(PostRequest request) {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + email));
+        User user = userContext.getCurrentUser();
         
         Post post = new Post();
         post.setContent(request.content());
