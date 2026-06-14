@@ -1,5 +1,6 @@
 package com.github.swamyi.socialnest.service;
 
+import com.github.swamyi.socialnest.dto.PaginatedPostResponse;
 import com.github.swamyi.socialnest.dto.PostDTO;
 import com.github.swamyi.socialnest.dto.PostRequest;
 import com.github.swamyi.socialnest.exception.ResourceNotFoundException;
@@ -9,6 +10,8 @@ import com.github.swamyi.socialnest.model.User;
 import com.github.swamyi.socialnest.repository.PostRepository;
 import com.github.swamyi.socialnest.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,10 +44,25 @@ public class PostService {
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + id));
     }
 
-    public List<PostDTO> getAllPosts() {
-        return postRepository.findAll().stream()
+    public PaginatedPostResponse getPosts(Long cursor, int size) {
+        Pageable pageable = PageRequest.of(0, size);
+        List<Post> posts;
+        if (cursor == null) {
+            posts = postRepository.findAllByOrderByIdDesc(pageable);
+        } else {
+            posts = postRepository.findByIdLessThanOrderByIdDesc(cursor, pageable);
+        }
+
+        List<PostDTO> postDTOs = posts.stream()
                 .map(modelMapper::toPostDTO)
                 .collect(Collectors.toList());
+
+        String nextCursor = null;
+        if (!posts.isEmpty() && posts.size() == size) {
+            nextCursor = posts.get(posts.size() - 1).getId().toString();
+        }
+
+        return new PaginatedPostResponse(postDTOs, nextCursor);
     }
 
     @Transactional

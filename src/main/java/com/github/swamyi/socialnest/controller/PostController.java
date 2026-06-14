@@ -1,5 +1,6 @@
 package com.github.swamyi.socialnest.controller;
 
+import com.github.swamyi.socialnest.dto.PaginatedPostResponse;
 import com.github.swamyi.socialnest.dto.PostDTO;
 import com.github.swamyi.socialnest.dto.PostRequest;
 import com.github.swamyi.socialnest.service.PostService;
@@ -29,8 +30,10 @@ public class PostController {
     }
 
     @GetMapping
-    public ResponseEntity<List<PostDTO>> getAllPosts() {
-        return ResponseEntity.ok(postService.getAllPosts());
+    public ResponseEntity<PaginatedPostResponse> getPosts(
+            @RequestParam(required = false) Long cursor,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(postService.getPosts(cursor, size));
     }
 
     @PatchMapping("/{id}")
