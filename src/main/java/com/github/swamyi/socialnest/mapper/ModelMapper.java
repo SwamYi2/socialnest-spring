@@ -27,6 +27,9 @@ public class ModelMapper {
             post.getId(),
             post.getContent(),
             toUserDTO(post.getUser()),
+            post.getLikeCount(),
+            post.getDislikeCount(),
+            post.getCommentCount(),
             post.getCreatedAt(),
             post.getUpdatedAt()
         );
