@@ -1,5 +1,6 @@
 package com.github.swamyi.socialnest.repository;
 
+import com.github.swamyi.socialnest.dto.PostDTO;
 import com.github.swamyi.socialnest.model.Post;
 import com.github.swamyi.socialnest.model.User;
 import org.springframework.data.domain.Pageable;
@@ -17,6 +18,23 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     List<Post> findByIdLessThanOrderByIdDesc(Long id, Pageable pageable);
 
     List<Post> findAllByOrderByIdDesc(Pageable pageable);
+
+    @Query("""
+        SELECT new com.github.swamyi.socialnest.dto.PostDTO(
+            p.id, p.content, 
+            new com.github.swamyi.socialnest.dto.UserDTO(u.id, u.username, u.email, u.firstName, u.lastName, u.image_url, u.createdAt, u.updatedAt),
+            p.likeCount, p.dislikeCount, p.commentCount, 
+            p.createdAt, p.updatedAt,
+            (CASE WHEN r.type = 'LIKE' THEN true ELSE false END),
+            (CASE WHEN r.type = 'DISLIKE' THEN true ELSE false END)
+        )
+        FROM Post p
+        JOIN p.user u
+        LEFT JOIN Reaction r ON r.post = p AND r.user.id = :currentUserId
+        WHERE (:cursor IS NULL OR p.id < :cursor)
+        ORDER BY p.id DESC
+    """)
+    List<PostDTO> findPostsWithReaction(Long currentUserId, Long cursor, Pageable pageable);
 
     @Modifying
     @Query("UPDATE Post p SET p.likeCount = p.likeCount + 1 WHERE p.id = :id")

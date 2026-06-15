@@ -10,5 +10,7 @@ public record PostDTO(
     int dislikeCount,
     int commentCount,
     LocalDateTime createdAt,
-    LocalDateTime updatedAt
+    LocalDateTime updatedAt,
+    boolean likedByMe,
+    boolean dislikedByMe
 ) {}

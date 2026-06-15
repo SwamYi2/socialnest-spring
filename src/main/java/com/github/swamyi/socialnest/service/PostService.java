@@ -46,20 +46,28 @@ public class PostService {
 
     public PaginatedPostResponse getPosts(Long cursor, int size) {
         Pageable pageable = PageRequest.of(0, size);
-        List<Post> posts;
-        if (cursor == null) {
-            posts = postRepository.findAllByOrderByIdDesc(pageable);
+        User currentUser = userContext.getUser();
+        List<PostDTO> postDTOs;
+
+        if (currentUser != null) {
+            // Personalized feed for authenticated users
+            postDTOs = postRepository.findPostsWithReaction(currentUser.getId(), cursor, pageable);
         } else {
-            posts = postRepository.findByIdLessThanOrderByIdDesc(cursor, pageable);
+            // Public feed for unauthenticated users
+            List<Post> posts;
+            if (cursor == null) {
+                posts = postRepository.findAllByOrderByIdDesc(pageable);
+            } else {
+                posts = postRepository.findByIdLessThanOrderByIdDesc(cursor, pageable);
+            }
+            postDTOs = posts.stream()
+                    .map(modelMapper::toPostDTO)
+                    .collect(Collectors.toList());
         }
 
-        List<PostDTO> postDTOs = posts.stream()
-                .map(modelMapper::toPostDTO)
-                .collect(Collectors.toList());
-
         String nextCursor = null;
-        if (!posts.isEmpty() && posts.size() == size) {
-            nextCursor = posts.get(posts.size() - 1).getId().toString();
+        if (!postDTOs.isEmpty() && postDTOs.size() == size) {
+            nextCursor = postDTOs.get(postDTOs.size() - 1).id().toString();
         }
 
         return new PaginatedPostResponse(postDTOs, nextCursor);

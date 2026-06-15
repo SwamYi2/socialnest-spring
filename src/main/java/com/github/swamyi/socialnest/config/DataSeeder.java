@@ -44,8 +44,16 @@ public class DataSeeder implements CommandLineRunner {
             Post post3 = createPost(alex, "Does anyone have recommendations for a good React 19 tutorial?");
             Post post4 = createPost(sarah, "Look at this beautiful sunset I caught today! 🌅");
             Post post5 = createPost(john, "Coding late into the night. Java 21 is awesome!");
-
-            postRepository.saveAll(List.of(post1, post2, post3, post4, post5));
+            Post post6 = createPost(jane, "Anyone watching the game tonight? ⚽");
+            Post post7 = createPost(alex, "Just reached 100 days streak on Duolingo! 🦉");
+            Post post8 = createPost(sarah, "Coffee and code is the best combination. ☕");
+            Post post9 = createPost(john, "What's your favorite book on software architecture?");
+            Post post10 = createPost(jane, "Exploring the mountains this weekend. 🏔️");
+            Post post11 = createPost(alex, "Happy Monday! Let's make it a productive one.");
+            Post post12 = createPost(sarah, "Learning about Spring Boot 4.0 features today.");
+            Post post13 = createPost(john, "Just deployed my first microservice! 🚀");
+            Post post14 = createPost(jane, "Homemade pizza tonight! 🍕");
+            Post post15 = createPost(alex, "Working on a new side project using Java and React.");
 
             // 3. Create Comments
             Comment c1 = createComment(jane, post1, "Welcome, John! Happy to see you here.");
@@ -54,6 +62,18 @@ public class DataSeeder implements CommandLineRunner {
             Comment c4 = createComment(sarah, post3, "I highly recommend the official React docs, they are much better now.");
             Comment c5 = createComment(jane, post4, "Wow, that's absolutely stunning!");
 
+            // Initialize counts based on relationships created above
+            post1.setCommentCount(2); // c1, c2
+            post2.setCommentCount(1); // c3
+            post3.setCommentCount(1); // c4
+            post4.setCommentCount(1); // c5
+
+            post1.setLikeCount(2);    // Liked by jane, alex below
+            post2.setLikeCount(1);    // Liked by john below
+            post3.setLikeCount(1);    // Liked by jane below
+            post4.setLikeCount(1);    // Liked by john below
+
+            postRepository.saveAll(List.of(post1, post2, post3, post4, post5, post6, post7, post8, post9, post10, post11, post12, post13, post14, post15));
             commentRepository.saveAll(List.of(c1, c2, c3, c4, c5));
 
             // 4. Create Reactions

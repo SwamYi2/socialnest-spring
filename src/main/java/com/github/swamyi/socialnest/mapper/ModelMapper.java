@@ -31,7 +31,9 @@ public class ModelMapper {
             post.getDislikeCount(),
             post.getCommentCount(),
             post.getCreatedAt(),
-            post.getUpdatedAt()
+            post.getUpdatedAt(),
+            false,
+            false
         );
     }
 
