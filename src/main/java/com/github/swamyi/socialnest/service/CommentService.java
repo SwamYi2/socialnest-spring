@@ -37,7 +37,10 @@ public class CommentService {
         comment.setUser(user);
         comment.setPost(post);
         
-        return modelMapper.toCommentDTO(commentRepository.save(comment));
+        Comment savedComment = commentRepository.save(comment);
+        postRepository.incrementCommentCount(post.getId());
+        
+        return modelMapper.toCommentDTO(savedComment);
     }
 
     public List<CommentDTO> getCommentsByPostId(Long postId) {
@@ -60,9 +63,10 @@ public class CommentService {
 
     @Transactional
     public void deleteComment(Long id) {
-        if (!commentRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Comment not found with id: " + id);
-        }
-        commentRepository.deleteById(id);
+        Comment comment = commentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Comment not found with id: " + id));
+        Long postId = comment.getPost().getId();
+        commentRepository.delete(comment);
+        postRepository.decrementCommentCount(postId);
     }
 }

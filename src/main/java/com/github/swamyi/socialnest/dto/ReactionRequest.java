@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotNull;
 
 public record ReactionRequest(
     @NotNull ReactionType type,
-    @NotNull Long userId,
     Long postId,
     Long commentId
 ) {}

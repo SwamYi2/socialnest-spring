@@ -19,8 +19,8 @@ public class ReactionController {
     private final ReactionService reactionService;
 
     @PostMapping
-    public ResponseEntity<ReactionDTO> react(@Valid @RequestBody ReactionRequest request) {
-        ReactionDTO result = reactionService.react(request);
+    public ResponseEntity<Object> react(@Valid @RequestBody ReactionRequest request) {
+        Object result = reactionService.react(request);
         if (result == null) {
             return ResponseEntity.noContent().build();
         }
