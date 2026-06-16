@@ -39,6 +39,11 @@ public class PostService {
     }
 
     public PostDTO getPostById(Long id) {
+        User currentUser = userContext.getUser();
+        if (currentUser != null) {
+            return postRepository.findPostWithReaction(currentUser.getId(), id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + id));
+        }
         return postRepository.findById(id)
                 .map(modelMapper::toPostDTO)
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + id));

@@ -36,6 +36,22 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     """)
     List<PostDTO> findPostsWithReaction(Long currentUserId, Long cursor, Pageable pageable);
 
+    @Query("""
+        SELECT new com.github.swamyi.socialnest.dto.PostDTO(
+            p.id, p.content, 
+            new com.github.swamyi.socialnest.dto.UserDTO(u.id, u.username, u.email, u.firstName, u.lastName, u.image_url, u.createdAt, u.updatedAt),
+            p.likeCount, p.dislikeCount, p.commentCount, 
+            p.createdAt, p.updatedAt,
+            (CASE WHEN r.type = 'LIKE' THEN true ELSE false END),
+            (CASE WHEN r.type = 'DISLIKE' THEN true ELSE false END)
+        )
+        FROM Post p
+        JOIN p.user u
+        LEFT JOIN Reaction r ON r.post = p AND r.user.id = :currentUserId
+        WHERE p.id = :postId
+    """)
+    java.util.Optional<PostDTO> findPostWithReaction(Long currentUserId, Long postId);
+
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("UPDATE Post p SET p.likeCount = p.likeCount + 1 WHERE p.id = :id")
     void incrementLikeCount(Long id);
