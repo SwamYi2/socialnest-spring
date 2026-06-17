@@ -4,11 +4,11 @@ import com.github.swamyi.socialnest.dto.PaginatedPostResponse;
 import com.github.swamyi.socialnest.dto.PostDTO;
 import com.github.swamyi.socialnest.dto.PostRequest;
 import com.github.swamyi.socialnest.exception.ResourceNotFoundException;
+import com.github.swamyi.socialnest.exception.UnauthorizedAccessException;
 import com.github.swamyi.socialnest.mapper.ModelMapper;
 import com.github.swamyi.socialnest.model.Post;
 import com.github.swamyi.socialnest.model.User;
 import com.github.swamyi.socialnest.repository.PostRepository;
-import com.github.swamyi.socialnest.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -83,15 +83,25 @@ public class PostService {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + id));
         
+        User currentUser = userContext.getCurrentUser();
+        if (!post.getUser().getId().equals(currentUser.getId())) {
+            throw new UnauthorizedAccessException("You do not have permission to update this post");
+        }
+        
         post.setContent(content);
         return modelMapper.toPostDTO(postRepository.save(post));
     }
 
     @Transactional
     public void deletePost(Long id) {
-        if (!postRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Post not found with id: " + id);
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + id));
+        
+        User currentUser = userContext.getCurrentUser();
+        if (!post.getUser().getId().equals(currentUser.getId())) {
+            throw new UnauthorizedAccessException("You do not have permission to delete this post");
         }
-        postRepository.deleteById(id);
+        
+        postRepository.delete(post);
     }
 }

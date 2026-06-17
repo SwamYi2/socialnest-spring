@@ -3,6 +3,7 @@ package com.github.swamyi.socialnest.service;
 import com.github.swamyi.socialnest.dto.CommentDTO;
 import com.github.swamyi.socialnest.dto.CommentRequest;
 import com.github.swamyi.socialnest.exception.ResourceNotFoundException;
+import com.github.swamyi.socialnest.exception.UnauthorizedAccessException;
 import com.github.swamyi.socialnest.mapper.ModelMapper;
 import com.github.swamyi.socialnest.model.Comment;
 import com.github.swamyi.socialnest.model.Post;
@@ -57,6 +58,11 @@ public class CommentService {
         Comment comment = commentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Comment not found with id: " + id));
         
+        User currentUser = userContext.getCurrentUser();
+        if (!comment.getUser().getId().equals(currentUser.getId())) {
+            throw new UnauthorizedAccessException("You do not have permission to update this comment");
+        }
+        
         comment.setContent(content);
         return modelMapper.toCommentDTO(commentRepository.save(comment));
     }
@@ -65,6 +71,12 @@ public class CommentService {
     public void deleteComment(Long id) {
         Comment comment = commentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Comment not found with id: " + id));
+        
+        User currentUser = userContext.getCurrentUser();
+        if (!comment.getUser().getId().equals(currentUser.getId())) {
+            throw new UnauthorizedAccessException("You do not have permission to delete this comment");
+        }
+        
         Long postId = comment.getPost().getId();
         commentRepository.delete(comment);
         postRepository.decrementCommentCount(postId);
